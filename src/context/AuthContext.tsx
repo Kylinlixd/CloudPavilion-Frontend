@@ -1,6 +1,6 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { apiClient } from '../lib/api'
+import { apiClient, setUnauthorizedHandler } from '../lib/api'
 import { clearFamilyId, clearSession, getAccessToken, getRefreshToken, setSession } from '../lib/storage'
 
 type AuthContextValue = {
@@ -8,12 +8,23 @@ type AuthContextValue = {
   accessToken: string | null
   login: (username: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  handleUnauthorized: () => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState(() => getAccessToken())
+
+  const handleUnauthorized = () => {
+    clearSession()
+    clearFamilyId()
+    setAccessToken(null)
+  }
+
+  useEffect(() => {
+    setUnauthorizedHandler(handleUnauthorized)
+  }, [])
 
   const value = useMemo<AuthContextValue>(() => ({
     isAuthenticated: Boolean(accessToken),
@@ -33,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAccessToken(null)
       }
     },
+    handleUnauthorized,
   }), [accessToken])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

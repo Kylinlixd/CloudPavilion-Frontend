@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useAuth } from '../context/AuthContext'
 import { useFamily } from '../context/FamilyContext'
@@ -18,6 +18,11 @@ export function AppShell() {
   const { family, familyId, setCurrentFamilyId } = useFamily()
   const [familyInput, setFamilyInput] = useState(familyId || '')
 
+  // Keep input synced with actual familyId when it changes externally
+  useEffect(() => {
+    setFamilyInput(familyId || '')
+  }, [familyId])
+
   async function handleLogout() {
     await logout()
     navigate('/login', { replace: true })
@@ -25,7 +30,9 @@ export function AppShell() {
 
   function handleFamilySubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setCurrentFamilyId(familyInput)
+    const trimmed = familyInput.trim()
+    if (!/^\d+$/.test(trimmed)) return
+    setCurrentFamilyId(trimmed)
     navigate('/')
   }
 

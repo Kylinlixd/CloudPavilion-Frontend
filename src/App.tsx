@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext'
 import { FamilyProvider } from './context/FamilyContext'
 import { AppShell } from './components/AppShell'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
@@ -22,24 +23,26 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <FamilyProvider>
-          <Suspense fallback={<div className="route-loading">正在打开书房…</div>}>
-            <Routes>
-              <Route path="/login" element={<LoginPage />} />
-              <Route element={<ProtectedRoute />}>
-                <Route element={<AppShell />}>
-                  <Route path="/" element={<DashboardPage />} />
-                  <Route path="/catalog" element={<CatalogPage />} />
-                  <Route path="/catalog/:bookId" element={<BookDetailPage />} />
-                  <Route path="/loans" element={<LoansPage />} />
-                  <Route path="/reservations" element={<ReservationsPage />} />
-                  <Route path="/notifications" element={<NotificationsPage />} />
-                  <Route path="/reports" element={<ReportsPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
+          <ErrorBoundary>
+            <Suspense fallback={<div className="route-loading">正在打开书房…</div>}>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<AppShell />}>
+                    <Route path="/" element={<DashboardPage />} />
+                    <Route path="/catalog" element={<CatalogPage />} />
+                    <Route path="/catalog/:bookId" element={<BookDetailPage />} />
+                    <Route path="/loans" element={<LoansPage />} />
+                    <Route path="/reservations" element={<ReservationsPage />} />
+                    <Route path="/notifications" element={<NotificationsPage />} />
+                    <Route path="/reports" element={<ReportsPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                  </Route>
                 </Route>
-              </Route>
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
         </FamilyProvider>
       </AuthProvider>
     </BrowserRouter>

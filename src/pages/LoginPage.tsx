@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { ApiError } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
@@ -8,13 +8,16 @@ import { useFamily } from '../context/FamilyContext'
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { login } = useAuth()
+  const { login, isAuthenticated } = useAuth()
   const { setCurrentFamilyId } = useFamily()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [familyId, setFamilyId] = useState('')
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+
+  // Redirect to home if already authenticated
+  if (isAuthenticated) return <Navigate to="/" replace />
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -24,7 +27,8 @@ export function LoginPage() {
       await login(username, password)
       if (familyId.trim()) setCurrentFamilyId(familyId)
       const destination = (location.state as { from?: string } | null)?.from || '/'
-      navigate(destination, { replace: true })
+      // Open redirect prevention: only allow internal paths
+      navigate(destination.startsWith('/') ? destination : '/', { replace: true })
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : '登录失败，请检查账号和密码')
     } finally {

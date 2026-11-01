@@ -4,7 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { apiClient } from '../lib/api'
+import { apiClient, toList } from '../lib/api'
+import { formatDate } from '../lib/format'
 import type { Dashboard, Loan, Recommendation } from '../lib/types'
 import { useFamily } from '../context/FamilyContext'
 import { BookCover } from '../components/BookCover'
@@ -14,10 +15,6 @@ import { SectionHeading } from '../components/SectionHeading'
 import { Toast } from '../components/Toast'
 
 gsap.registerPlugin(ScrollTrigger)
-
-function toList<T>(payload: T[] | { results: T[] } | null | undefined) {
-  return Array.isArray(payload) ? payload : payload?.results || []
-}
 
 export function DashboardPage() {
   const { familyId } = useFamily()
@@ -103,7 +100,7 @@ export function DashboardPage() {
           <MetricCard tone="terracotta" label="实体副本" value={dashboard?.books.copies ?? '—'} note="家里真实拥有的书" />
           <article className="bento-card status-card"><div><span className="card-kicker">当前流通</span><strong>{statusCounts.borrowed || 0}</strong><p>本书在家人手中</p></div><Link to="/loans">打开借阅 <span>→</span></Link></article>
           <article className="bento-card popular-card"><span className="card-kicker">最常被打开</span><h3>{dashboard?.popular_books[0]?.title || '等待第一本热门书'}</h3><p>{dashboard?.popular_books[0] ? `${dashboard.popular_books[0].borrow_count} 次借阅` : '每一次借阅都会让这里更准确。'}</p></article>
-          <article className="bento-card activity-card"><span className="card-kicker">你正在读</span><h3>{activeLoan?.book_title || '还没有进行中的借阅'}</h3><p>{activeLoan ? `应还日期 ${new Date(activeLoan.due_at).toLocaleDateString('zh-CN')}` : '去藏书里挑一本带走。'}</p><Link to={activeLoan ? '/loans' : '/catalog'}>{activeLoan ? '管理借阅' : '浏览藏书'} <span>→</span></Link></article>
+          <article className="bento-card activity-card"><span className="card-kicker">你正在读</span><h3>{activeLoan?.book_title || '还没有进行中的借阅'}</h3><p>{activeLoan ? `应还日期 ${formatDate(activeLoan.due_at)}` : '去藏书里挑一本带走。'}</p><Link to={activeLoan ? '/loans' : '/catalog'}>{activeLoan ? '管理借阅' : '浏览藏书'} <span>→</span></Link></article>
           <article className="bento-card circle-card"><span className="circle-number">{statusCounts.available || 0}</span><div><span className="card-kicker">可借实体</span><p>现在就能离开书架的故事</p></div></article>
         </div>
       </section>

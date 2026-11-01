@@ -1,9 +1,10 @@
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
 
 import type { Book } from '../lib/types'
 import { BookCover } from './BookCover'
 
-export function BookCard({ book }: { book: Book }) {
+export const BookCard = memo(function BookCard({ book }: { book: Book }) {
   return (
     <Link className="book-card" to={`/catalog/${book.id}`}>
       <div className="book-card-image"><BookCover title={book.title} category={book.category} seed={book.id} /></div>
@@ -15,4 +16,4 @@ export function BookCard({ book }: { book: Book }) {
       </div>
     </Link>
   )
-}
+})
